@@ -4704,15 +4704,13 @@ function renderWeekStats() {
             0
         );
 
-    const income =
-        weekEntries.reduce(
-            (sum, item) =>
-                sum +
-                Number(
-                    item.income || 0
-                ),
-            0
-        );
+    // Загальний дохід: Uber + Bolt + інші додатки + окремі чайові.
+    // Чайові, вже включені в суми Uber/Bolt, не потрібно вносити вдруге.
+    const income = weekEntries.reduce(
+        (sum, item) => sum + Number(item.uber || 0) + Number(item.bolt || 0) +
+            Number(item.otherApps || 0) + Number(item.tips || 0),
+        0
+    );
 
     const tips =
         weekEntries.reduce(
@@ -4946,10 +4944,8 @@ function renderWeekStats() {
                 const dayIncome =
                     dayEntries.reduce(
                         (sum, item) =>
-                            sum +
-                            Number(
-                                item.income || 0
-                            ),
+                            sum + Number(item.uber || 0) + Number(item.bolt || 0) +
+                            Number(item.otherApps || 0) + Number(item.tips || 0),
                         0
                     );
 
@@ -5099,7 +5095,9 @@ function renderMonthEarningsCalendar(year, monthIndex, monthEntries) {
     monthEntries.forEach(item => {
         const day = String(item.date || "");
         if (!day) return;
-        totals[day] = (totals[day] || 0) + Number(item.income || 0);
+        const dailyGross = Number(item.uber || 0) + Number(item.bolt || 0) +
+            Number(item.otherApps || 0) + Number(item.tips || 0);
+        totals[day] = (totals[day] || 0) + dailyGross;
     });
     const today = getLocalDateString(new Date());
     let html = '<div class="tm-calendar-grid">';
@@ -5197,15 +5195,12 @@ function renderMonthStats() {
             0
         );
 
-    const income =
-        monthEntries.reduce(
-            (sum, item) =>
-                sum +
-                Number(
-                    item.income || 0
-                ),
-            0
-        );
+    // Загальний дохід: Uber + Bolt + інші додатки + окремі чайові.
+    const income = monthEntries.reduce(
+        (sum, item) => sum + Number(item.uber || 0) + Number(item.bolt || 0) +
+            Number(item.otherApps || 0) + Number(item.tips || 0),
+        0
+    );
 
     const tips =
         monthEntries.reduce(
