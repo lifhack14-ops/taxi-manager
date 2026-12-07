@@ -5562,7 +5562,7 @@ function renderEntries() {
                                 </div>
 
                                 <div style="font-size:13px;color:#6b7280;margin-top:3px;">
-                                    ${item.startTime} – ${item.endTime}
+                                    ${item.quickTipOnly ? "Швидкі чайові" : item.startTime+" – "+item.endTime}
                                 </div>
 
                             </div>
@@ -5620,7 +5620,7 @@ function renderEntries() {
                             <button
                                 class="secondary small-button"
                                 onclick="editEntry('${String(item.clientId)}')">
-                                ✏️ ${t("edit")}
+                                ${item.quickTipOnly ? "" : "✏️ "+t("edit")}
                             </button>
 
                             <button
