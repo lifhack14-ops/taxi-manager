@@ -1027,6 +1027,9 @@ body.tm-nike .tm4-app-logo.bolt{background:#d7ff00;color:#101010}
                         <div class="stat-value" id="weekTips">0 zł</div>
                         <div class="stat-label" data-i18n="tips">Чайові</div>
                     </div>
+                    <div class="stat"><div class="stat-value" id="weekUber">0 zł</div><div class="stat-label">Uber</div></div>
+                    <div class="stat"><div class="stat-value" id="weekBolt">0 zł</div><div class="stat-label">Bolt</div></div>
+                    <div class="stat"><div class="stat-value" id="weekOtherApps">0 zł</div><div class="stat-label" data-i18n="otherApps">Інші додатки</div></div>
 
                     <div class="stat expense">
                         <div class="stat-value" id="weekFuel">0 zł</div>
@@ -1229,6 +1232,9 @@ body.tm-nike .tm4-app-logo.bolt{background:#d7ff00;color:#101010}
                         <div class="stat-value" id="monthTips">0 zł</div>
                         <div class="stat-label" data-i18n="tips">Чайові</div>
                     </div>
+                    <div class="stat"><div class="stat-value" id="monthUber">0 zł</div><div class="stat-label">Uber</div></div>
+                    <div class="stat"><div class="stat-value" id="monthBolt">0 zł</div><div class="stat-label">Bolt</div></div>
+                    <div class="stat"><div class="stat-value" id="monthOtherApps">0 zł</div><div class="stat-label" data-i18n="otherApps">Інші додатки</div></div>
 
                     <div class="stat expense">
                         <div class="stat-value" id="monthFuel">0 zł</div>
@@ -1290,7 +1296,7 @@ body.tm-nike .tm4-app-logo.bolt{background:#d7ff00;color:#101010}
                 <div class="tm-earnings-calendar">
                     <h3>🗓️ Заробіток по днях</h3>
                     <div id="monthEarningsCalendar"></div>
-                    <div class="tm-calendar-legend">Сума за день = дохід, без чайових. Порожні дні — без записів.</div>
+                    <div class="tm-calendar-legend">Сума за день включає дохід усіх сервісів і готівкові чайові. Порожні дні — без записів.</div>
                 </div>
 
             </div>
@@ -4718,6 +4724,10 @@ function renderWeekStats() {
             0
         );
 
+    const uber = weekEntries.reduce((sum, item) => sum + Number(item.uber || 0), 0);
+    const bolt = weekEntries.reduce((sum, item) => sum + Number(item.bolt || 0), 0);
+    const otherApps = weekEntries.reduce((sum, item) => sum + Number(item.otherApps || 0), 0);
+
     const fuel =
         weekEntries.reduce(
             (sum, item) =>
@@ -4812,6 +4822,10 @@ function renderWeekStats() {
         "weekTips"
     ).textContent =
         money(tips);
+
+    document.getElementById("weekUber").textContent = money(uber);
+    document.getElementById("weekBolt").textContent = money(bolt);
+    document.getElementById("weekOtherApps").textContent = money(otherApps);
 
     document.getElementById(
         "weekFuel"
@@ -5203,6 +5217,10 @@ function renderMonthStats() {
             0
         );
 
+    const uber = monthEntries.reduce((sum, item) => sum + Number(item.uber || 0), 0);
+    const bolt = monthEntries.reduce((sum, item) => sum + Number(item.bolt || 0), 0);
+    const otherApps = monthEntries.reduce((sum, item) => sum + Number(item.otherApps || 0), 0);
+
     const fuel =
         monthEntries.reduce(
             (sum, item) =>
@@ -5316,6 +5334,10 @@ function renderMonthStats() {
         "monthTips"
     ).textContent =
         money(tips);
+
+    document.getElementById("monthUber").textContent = money(uber);
+    document.getElementById("monthBolt").textContent = money(bolt);
+    document.getElementById("monthOtherApps").textContent = money(otherApps);
 
     document.getElementById(
         "monthFuel"
