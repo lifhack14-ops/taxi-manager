@@ -1,17 +1,17 @@
 {
-  "name": "Trach Family",
-  "short_name": "Trach Family",
-  "description": "Family budget, work, income and expenses",
+  "name": "Taxi Manager",
+  "short_name": "Taxi Manager",
+  "description": "Taxi driver income, work and expense manager",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f3f4f6",
-  "theme_color": "#111827",
+  "background_color": "#07110e",
+  "theme_color": "#07110e",
   "lang": "uk",
   "icons": [
     {
-      "src": "taxi-emblem.svg?v=3",
+      "src": "taxi-emblem.svg?v=4",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
