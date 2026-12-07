@@ -4979,15 +4979,8 @@ function renderWeekStats() {
                         0
                     );
 
-                const dayProfit =
-                    dayEntries.reduce(
-                        (sum, item) =>
-                            sum +
-                            Number(
-                                item.profit || 0
-                            ),
-                        0
-                    );
+                // Чистий денний дохід враховує окремі чайові та витрати дня.
+                const dayProfit = dayIncome - dayFuel - dayOtherExpenses;
 
                 const dayCash =
                     dayEntries.reduce(
@@ -6215,7 +6208,7 @@ function tm4RenderDashboard(){
   const weekStart=getLocalDateString(monday);
   const items=entries.filter(e=>e.date>=weekStart && e.date<=today && (tm4HomeProfile==='all'||(e.driverProfile||'me')===tm4HomeProfile));
   const total=key=>items.reduce((sum,x)=>sum+(Number(x[key])||0),0);
-  const income=total('income'),uber=total('uber'),bolt=total('bolt');
+  const income=items.reduce((sum,x)=>sum+(Number(x.uber)||0)+(Number(x.bolt)||0)+(Number(x.otherApps)||0)+(Number(x.tips)||0),0),uber=total('uber'),bolt=total('bolt');
   document.getElementById('tm4TodayIncome').textContent=tm4Money(income);document.getElementById('tm4UberIncome').textContent=tm4Money(uber);document.getElementById('tm4BoltIncome').textContent=tm4Money(bolt);
   document.getElementById('tm4UberShare').textContent=income>0?Math.round(uber/income*100)+'%':'0%';document.getElementById('tm4BoltShare').textContent=income>0?Math.round(bolt/income*100)+'%':'0%';
   document.getElementById('tm4SelectedPerson').textContent=L[tm4HomeProfile]||L.all;
