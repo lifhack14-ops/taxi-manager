@@ -3925,13 +3925,8 @@ async function syncDeletedItems() {
                 clientId
             );
 
-            deletedClientIds =
-                deletedClientIds.filter(
-                    id =>
-                        String(id) !==
-                        String(clientId)
-                );
-
+            // Keep deletion tombstones locally: another device may still hold
+            // an old copy and try to upload it during a later synchronization.
             saveLocal();
 
         } catch (error) {
@@ -4572,6 +4567,12 @@ async function deleteEntry(clientId) {
         return;
     }
 
+    // Record the tombstone BEFORE touching the cloud so a later sync
+    // cannot restore this entry from an older device copy.
+    if (!deletedClientIds.some(id => String(id) === String(entry.clientId))) {
+        deletedClientIds.push(String(entry.clientId));
+    }
+
     entries =
         entries.filter(
             item =>
@@ -4602,6 +4603,10 @@ async function deleteEntry(clientId) {
                     entry.clientId
                 );
 
+                // Do not clear the tombstone after success. It prevents stale
+                // copies on this device from being merged back on future syncs.
+                saveLocal();
+
                 setSyncStatus(
                     t("syncDone")
                 );
@@ -4630,17 +4635,6 @@ async function deleteEntry(clientId) {
             }
 
         } else {
-
-            if (
-                !deletedClientIds.includes(
-                    entry.clientId
-                )
-            ) {
-
-                deletedClientIds.push(
-                    entry.clientId
-                );
-            }
 
             saveLocal();
 
