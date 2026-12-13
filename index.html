@@ -924,6 +924,10 @@ body.tm-nike .tm4-app-logo.bolt{background:#d7ff00;color:#101010}
                 </div>
 
                 <div class="field">
+                    <label data-i18n="carWash">🚿 Мийка автомобіля</label>
+                    <input type="number" id="carWash" min="0" step="0.01" placeholder="0">
+                </div>
+                <div class="field">
                     <label data-i18n="otherExpenses">Інші витрати</label>
                     <input type="number" id="otherExpenses" min="0" step="0.01" placeholder="0">
                 </div>
@@ -1061,6 +1065,10 @@ body.tm-nike .tm4-app-logo.bolt{background:#d7ff00;color:#101010}
                     <div class="stat expense">
                         <div class="stat-value" id="weekOtherExpenses">0 zł</div>
                         <div class="stat-label" data-i18n="otherExpenses">Інші витрати</div>
+                    </div>
+                    <div class="stat expense">
+                        <div class="stat-value" id="weekCarWash">0 zł</div>
+                        <div class="stat-label" data-i18n="carWash">Мийка автомобіля</div>
                     </div>
 
                     <div class="stat tax">
@@ -1266,6 +1274,10 @@ body.tm-nike .tm4-app-logo.bolt{background:#d7ff00;color:#101010}
                     <div class="stat expense">
                         <div class="stat-value" id="monthOtherExpenses">0 zł</div>
                         <div class="stat-label" data-i18n="otherExpenses">Інші витрати</div>
+                    </div>
+                    <div class="stat expense">
+                        <div class="stat-value" id="monthCarWash">0 zł</div>
+                        <div class="stat-label" data-i18n="carWash">Мийка автомобіля</div>
                     </div>
 
                     <div class="stat tax">
@@ -1541,6 +1553,7 @@ const translations = {
         tips: "Чайові",
         fuel: "Пальне",
         otherExpenses: "Інші витрати",
+        carWash: "Мийка автомобіля",
 
         save: "💾 Зберегти",
         clear: "Очистити",
@@ -1710,6 +1723,7 @@ const translations = {
         dayTips: "Чайові",
         dayFuel: "Пальне",
         dayOtherExpenses: "Інші витрати",
+        dayCarWash: "Мийка",
         dayProfit: "Чистими",
         dayCash: "Готівка"
     },
@@ -1739,6 +1753,7 @@ const translations = {
         tips: "Napiwki",
         fuel: "Paliwo",
         otherExpenses: "Inne wydatki",
+        carWash: "Myjnia samochodowa",
 
         save: "💾 Zapisz",
         clear: "Wyczyść",
@@ -1910,6 +1925,7 @@ const translations = {
         dayTips: "Napiwki",
         dayFuel: "Paliwo",
         dayOtherExpenses: "Inne wydatki",
+        dayCarWash: "Myjnia",
         dayProfit: "Na czysto",
         dayCash: "Gotówka"
     }
@@ -3205,6 +3221,8 @@ entries =
                 item.otherExpenses || 0
             );
 
+        const carWash = Number(item.carWash || 0);
+
         /*
          * Важливо:
          *
@@ -3223,7 +3241,8 @@ entries =
 
         const expenses =
             fuel +
-            otherExpenses;
+            otherExpenses +
+            carWash;
 
         const profit =
             income -
@@ -3248,6 +3267,7 @@ entries =
 
             fuel,
             otherExpenses,
+            carWash,
 
             income,
             expenses,
@@ -3336,6 +3356,8 @@ function toCloudRow(entry) {
             Number(
                 entry.otherExpenses || 0
             ),
+
+        car_wash: Number(entry.carWash || 0),
 
         income:
             Number(
@@ -3430,6 +3452,8 @@ function fromCloudRow(row) {
             Number(
                 row.other_expenses || 0
             ),
+
+        carWash: Number(row.car_wash || 0),
 
         income:
             Number(
@@ -4279,6 +4303,8 @@ async function saveEntry() {
             "otherExpenses"
         );
 
+    const carWash = numberValue("carWash");
+
     const income =
         uber +
         bolt +
@@ -4287,7 +4313,8 @@ async function saveEntry() {
 
     const expenses =
         fuel +
-        otherExpenses;
+        otherExpenses +
+        carWash;
 
     const profit =
         income -
@@ -4336,6 +4363,7 @@ async function saveEntry() {
 
             fuel,
             otherExpenses,
+            carWash,
 
             income,
             expenses,
@@ -4386,6 +4414,7 @@ async function saveEntry() {
 
             fuel,
             otherExpenses,
+            carWash,
 
             income,
             expenses,
@@ -4470,6 +4499,7 @@ function clearForm() {
 
     document.getElementById("fuel").value = "";
     document.getElementById("otherExpenses").value = "";
+    document.getElementById("carWash").value = "";
 
     document.getElementById("formTitle").textContent =
         t("newDay");
@@ -4535,6 +4565,7 @@ function editEntry(clientId) {
 
     document.getElementById("otherExpenses").value =
         entry.otherExpenses || "";
+    document.getElementById("carWash").value = entry.carWash || "";
 
     document.getElementById("tmEntryDriver").value = entry.driverProfile || "me";
 
@@ -4774,6 +4805,8 @@ function renderWeekStats() {
             0
         );
 
+    const carWash = weekEntries.reduce((sum,item)=>sum+Number(item.carWash||0),0);
+
     const carCosts =
         getWeekCarCostBreakdown(
             mondayString
@@ -4786,6 +4819,7 @@ function renderWeekStats() {
     const totalExpenses =
         fuel +
         otherExpenses +
+        carWash +
         carCosts.tax +
         carCosts.rental;
 
@@ -4802,7 +4836,8 @@ function renderWeekStats() {
     const baseProfit =
         income -
         fuel -
-        otherExpenses;
+        otherExpenses -
+        carWash;
 
     const profit =
         baseProfit -
@@ -4862,6 +4897,8 @@ function renderWeekStats() {
         "weekOtherExpenses"
     ).textContent =
         money(otherExpenses);
+
+    document.getElementById("weekCarWash").textContent = money(carWash);
 
     document.getElementById(
         "weekTax"
@@ -5007,8 +5044,10 @@ function renderWeekStats() {
                         0
                     );
 
+                const dayCarWash = dayEntries.reduce((sum,item)=>sum+Number(item.carWash||0),0);
+
                 // Чистий денний дохід враховує окремі чайові та витрати дня.
-                const dayProfit = dayIncome - dayFuel - dayOtherExpenses;
+                const dayProfit = dayIncome - dayFuel - dayOtherExpenses - dayCarWash;
 
                 const dayCash =
                     dayEntries.reduce(
@@ -5077,6 +5116,10 @@ function renderWeekStats() {
                                             <strong>${money(dayOtherExpenses)}</strong>
                                         </div>
 
+                                        <div class="week-day-stat">
+                                            🚿 ${t("dayCarWash")}:<br>
+                                            <strong>${money(dayCarWash)}</strong>
+                                        </div>
                                         <div class="week-day-stat">
                                             💵 ${t("dayCash")}:<br>
                                             <strong>${money(dayCash)}</strong>
@@ -5257,6 +5300,8 @@ function renderMonthStats() {
             0
         );
 
+    const carWash = monthEntries.reduce((sum,item)=>sum+Number(item.carWash||0),0);
+
 
     /*
      * КЛЮЧОВИЙ МОМЕНТ:
@@ -5285,6 +5330,7 @@ function renderMonthStats() {
     const totalExpenses =
         fuel +
         otherExpenses +
+        carWash +
         carCosts.tax +
         carCosts.rental +
         vat;
@@ -5302,7 +5348,8 @@ function renderMonthStats() {
     const baseProfit =
         income -
         fuel -
-        otherExpenses;
+        otherExpenses -
+        carWash;
 
     const profit =
         baseProfit -
@@ -5364,6 +5411,8 @@ function renderMonthStats() {
         "monthOtherExpenses"
     ).textContent =
         money(otherExpenses);
+
+    document.getElementById("monthCarWash").textContent = money(carWash);
 
     document.getElementById(
         "monthTax"
