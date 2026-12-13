@@ -3995,6 +3995,18 @@ async function syncWithCloud(
                 fromCloudRow
             );
 
+        // A stale device can upload an entry after its deletion was synced.
+        // Apply local tombstones again to the freshly downloaded cloud snapshot.
+        const deletedIds = new Set(deletedClientIds.map(id => String(id)));
+        for (const cloudEntry of cloudEntries) {
+            if (deletedIds.has(String(cloudEntry.clientId))) {
+                await deleteEntryFromCloud(cloudEntry.clientId);
+            }
+        }
+        const activeCloudEntries = cloudEntries.filter(
+            entry => !deletedIds.has(String(entry.clientId))
+        );
+
         const localMap =
             new Map();
 
@@ -4013,7 +4025,7 @@ async function syncWithCloud(
         const cloudMap =
             new Map();
 
-        cloudEntries.forEach(
+        activeCloudEntries.forEach(
             entry => {
 
                 cloudMap.set(
